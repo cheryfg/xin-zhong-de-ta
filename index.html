@@ -5,28 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>你心中的她</title>
   <style>
-    :root { color-scheme: dark; font-family: "Microsoft YaHei", sans-serif; }
+    :root { color-scheme: dark; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #15131a; color: #f5eef7; }
     main { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
     aside { padding: 28px; background: #201b26; border-right: 1px solid #39313f; }
-    h1 { margin: 0 0 8px; font-size: 24px; }
+    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: .04em; }
     p { color: #afa3b7; line-height: 1.6; }
-    .avatar { width: 180px; height: 220px; margin: 32px auto; border-radius: 90px 90px 24px 24px; background: linear-gradient(145deg, #6b4d68, #292331); display: grid; place-items: center; color: #d9bdd8; }
+    .avatar { width: 180px; height: 220px; margin: 32px auto; border-radius: 90px 90px 24px 24px; background: radial-gradient(circle at 50% 35%, #bf83b7 0 12%, transparent 13%), linear-gradient(145deg, #6b4d68, #292331); display: grid; place-items: end center; padding-bottom: 18px; color: #ead4e7; box-shadow: 0 18px 40px #0004; }
     section { display: flex; flex-direction: column; min-width: 0; }
-    header { padding: 24px 32px; border-bottom: 1px solid #39313f; }
-    #messages { flex: 1; overflow: auto; padding: 28px 12%; }
-    .message { max-width: 680px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; background: #2b2431; }
-    .message.user { margin-left: auto; background: #714d70; }
-    form { display: flex; gap: 12px; padding: 20px 12%; border-top: 1px solid #39313f; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 20px 8%; border-bottom: 1px solid #39313f; }
+    .presence { color: #b9e2b1; font-size: 13px; } .presence::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #8bd17c; }
+    #messages { flex: 1; overflow: auto; padding: 32px 8%; scroll-behavior: smooth; }
+    .message { max-width: 680px; margin: 0 0 18px; padding: 14px 18px; border: 1px solid #3d3344; border-radius: 16px 16px 16px 4px; background: #2b2431; line-height: 1.65; box-shadow: 0 6px 18px #0002; }
+    .message.user { margin-left: auto; border: 0; border-radius: 16px 16px 4px 16px; background: #714d70; }
+    form { display: flex; gap: 12px; padding: 20px 8%; border-top: 1px solid #39313f; background: #18151d; }
     input { flex: 1; padding: 14px 16px; border: 1px solid #514556; border-radius: 12px; background: #201b26; color: inherit; font-size: 16px; }
-    button { padding: 0 22px; border: 0; border-radius: 12px; background: #c47bb8; color: white; font-size: 16px; cursor: pointer; }
+    input:focus { outline: 2px solid #a5689e; outline-offset: 1px; } button { padding: 0 22px; border: 0; border-radius: 12px; background: #c47bb8; color: white; font-size: 16px; cursor: pointer; } button:hover { background: #d58ac8; }
+    @media (max-width: 720px) { main { grid-template-columns: 1fr; } aside { display: none; } header, #messages, form { padding-left: 20px; padding-right: 20px; } }
   </style>
 </head>
 <body>
   <main>
     <aside><h1>你心中的她</h1><p>一个人心中最深处渴望的具象化。</p><div class="avatar">她的形象</div><p>角色设定与图片生成将在下一步接入。</p></aside>
-    <section><header>与你心中的她聊天</header><div id="messages"><div class="message">你好，我正在等你告诉我，你希望我成为怎样的人。</div></div><form><input id="input" placeholder="输入你想对她说的话…" autocomplete="off" /><button>发送</button></form></section>
+    <section><header><span>与你心中的她聊天</span><span class="presence">在线</span></header><div id="messages"><div class="message">你好，我正在等你告诉我，你希望我成为怎样的人。</div></div><form><input id="input" placeholder="输入你想对她说的话…" autocomplete="off" /><button type="submit">发送</button></form></section>
   </main>
   <script>
     const form = document.querySelector('form');
