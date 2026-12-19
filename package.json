@@ -14,6 +14,11 @@
   "build": {
     "appId": "com.example.xinzhongdetta",
     "productName": "你心中的她",
-    "files": ["main.js", "index.html"]
+    "files": ["main.js", "index.html"],
+    "nsis": {
+      "installerLanguages": ["zh_CN"],
+      "language": "2052",
+      "artifactName": "${productName} 安装包 ${version}.${ext}"
+    }
   }
 }
