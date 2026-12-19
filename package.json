@@ -14,7 +14,8 @@
   "build": {
     "appId": "com.example.xinzhongdetta",
     "productName": "你心中的她",
-    "files": ["main.js", "index.html"],
+    "files": ["main.js", "index.html", "build/icon-options/01-profile.ico"],
+    "win": { "icon": "build/icon-options/01-profile.ico" },
     "nsis": {
       "installerLanguages": ["zh_CN"],
       "language": "2052",

@@ -1,4 +1,5 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
+const path = require('node:path');
 
 app.commandLine.appendSwitch('lang', 'zh-CN');
 
@@ -44,6 +45,7 @@ function createMenu() {
 
 function createWindow() {
   const window = new BrowserWindow({
+    icon: path.join(__dirname, 'build/icon-options/01-profile.ico'),
     width: 1100,
     height: 760,
     minWidth: 720,
