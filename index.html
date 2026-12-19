@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你心中的她</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Microsoft YaHei", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #15131a; color: #f5eef7; }
+    main { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+    aside { padding: 28px; background: #201b26; border-right: 1px solid #39313f; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { color: #afa3b7; line-height: 1.6; }
+    .avatar { width: 180px; height: 220px; margin: 32px auto; border-radius: 90px 90px 24px 24px; background: linear-gradient(145deg, #6b4d68, #292331); display: grid; place-items: center; color: #d9bdd8; }
+    section { display: flex; flex-direction: column; min-width: 0; }
+    header { padding: 24px 32px; border-bottom: 1px solid #39313f; }
+    #messages { flex: 1; overflow: auto; padding: 28px 12%; }
+    .message { max-width: 680px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; background: #2b2431; }
+    .message.user { margin-left: auto; background: #714d70; }
+    form { display: flex; gap: 12px; padding: 20px 12%; border-top: 1px solid #39313f; }
+    input { flex: 1; padding: 14px 16px; border: 1px solid #514556; border-radius: 12px; background: #201b26; color: inherit; font-size: 16px; }
+    button { padding: 0 22px; border: 0; border-radius: 12px; background: #c47bb8; color: white; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <aside><h1>你心中的她</h1><p>一个人心中最深处渴望的具象化。</p><div class="avatar">她的形象</div><p>角色设定与图片生成将在下一步接入。</p></aside>
+    <section><header>与你心中的她聊天</header><div id="messages"><div class="message">你好，我正在等你告诉我，你希望我成为怎样的人。</div></div><form><input id="input" placeholder="输入你想对她说的话…" autocomplete="off" /><button>发送</button></form></section>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const input = document.querySelector('#input');
+    const messages = document.querySelector('#messages');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      messages.insertAdjacentHTML('beforeend', `<div class="message user"></div>`);
+      messages.lastElementChild.textContent = text;
+      input.value = '';
+      messages.scrollTop = messages.scrollHeight;
+    });
+  </script>
+</body>
+</html>
