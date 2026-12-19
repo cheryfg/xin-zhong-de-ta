@@ -20,26 +20,59 @@
     .message.user { margin-left: auto; background: #714d70; }
     form { display: flex; gap: 12px; padding: 20px 12%; border-top: 1px solid #39313f; }
     input { flex: 1; padding: 14px 16px; border: 1px solid #514556; border-radius: 12px; background: #201b26; color: inherit; font-size: 16px; }
+    .settings { display: grid; gap: 8px; margin-top: 24px; }
+    .settings input { width: 100%; font-size: 13px; padding: 10px; }
+    .settings button { padding: 10px; font-size: 13px; }
+    .image { max-width: 512px; padding: 0; overflow: hidden; }
+    .image img { display: block; width: 100%; }
     button { padding: 0 22px; border: 0; border-radius: 12px; background: #c47bb8; color: white; font-size: 16px; cursor: pointer; }
   </style>
 </head>
 <body>
   <main>
-    <aside><h1>你心中的她</h1><p>一个人心中最深处渴望的具象化。</p><div class="avatar">她的形象</div><p>角色设定与图片生成将在下一步接入。</p></aside>
+    <aside><h1>你心中的她</h1><p>一个人心中最深处渴望的具象化。</p><div class="avatar">她的形象</div><p>使用 OpenAI 兼容 API 与她对话，也可以生成她的形象。</p><div class="settings"><input id="baseUrl" placeholder="API 地址（如 https://api.openai.com/v1）" /><input id="apiKey" type="password" placeholder="API Key" /><input id="chatModel" placeholder="对话模型（如 gpt-4o-mini）" value="gpt-4o-mini" /><input id="imageModel" placeholder="图片模型（如 dall-e-3）" value="dall-e-3" /><button id="save">保存配置</button><button id="generate">生成她的形象</button></div></aside>
     <section><header>与你心中的她聊天</header><div id="messages"><div class="message">你好，我正在等你告诉我，你希望我成为怎样的人。</div></div><form><input id="input" placeholder="输入你想对她说的话…" autocomplete="off" /><button>发送</button></form></section>
   </main>
   <script>
     const form = document.querySelector('form');
     const input = document.querySelector('#input');
     const messages = document.querySelector('#messages');
-    form.addEventListener('submit', (event) => {
+    const baseUrl = document.querySelector('#baseUrl');
+    const apiKey = document.querySelector('#apiKey');
+    const chatModel = document.querySelector('#chatModel');
+    const imageModel = document.querySelector('#imageModel');
+    const config = JSON.parse(localStorage.getItem('openai-config') || '{}');
+    [baseUrl, apiKey, chatModel, imageModel].forEach((el) => { if (config[el.id]) el.value = config[el.id]; });
+    document.querySelector('#save').onclick = () => localStorage.setItem('openai-config', JSON.stringify({ baseUrl: baseUrl.value, apiKey: apiKey.value, chatModel: chatModel.value, imageModel: imageModel.value }));
+    const endpoint = (path) => `${baseUrl.value.replace(/\/$/, '')}${path}`;
+    const headers = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey.value}` });
+    const addMessage = (text, cls = '') => { const el = document.createElement('div'); el.className = `message ${cls}`; el.textContent = text; messages.appendChild(el); messages.scrollTop = messages.scrollHeight; return el; };
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const text = input.value.trim();
       if (!text) return;
-      messages.insertAdjacentHTML('beforeend', `<div class="message user"></div>`);
-      messages.lastElementChild.textContent = text;
+      addMessage(text, 'user');
       input.value = '';
-      messages.scrollTop = messages.scrollHeight;
+      const reply = addMessage('正在思考…');
+      try {
+        const response = await fetch(endpoint('/chat/completions'), { method: 'POST', headers: headers(), body: JSON.stringify({ model: chatModel.value, messages: [{ role: 'system', content: '你是温柔、真诚的她。用中文自然地回应。' }, { role: 'user', content: text }] }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || `请求失败（${response.status}）`);
+        reply.textContent = data.choices?.[0]?.message?.content || '没有收到回复。';
+      } catch (error) { reply.textContent = `连接失败：${error.message}`; }
+    });
+    document.querySelector('#generate').onclick = async () => {
+      const prompt = window.prompt('描述你心中的她：', '温柔自然的年轻女性，电影感肖像，柔和光线');
+      if (!prompt) return;
+      const reply = addMessage('正在生成形象…');
+      try {
+        const response = await fetch(endpoint('/images/generations'), { method: 'POST', headers: headers(), body: JSON.stringify({ model: imageModel.value, prompt, size: '1024x1024' }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || `请求失败（${response.status}）`);
+        reply.textContent = '';
+        reply.className = 'message image';
+        const img = document.createElement('img'); img.src = data.data?.[0]?.url || `data:image/png;base64,${data.data?.[0]?.b64_json}`; reply.appendChild(img);
+      } catch (error) { reply.textContent = `生成失败：${error.message}`; }
     });
   </script>
 </body>
